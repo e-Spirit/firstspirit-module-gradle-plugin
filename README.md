@@ -89,7 +89,7 @@ To use the plugin, include the following snippet on top of your build script:
 
 ```kotlin
 plugins {
-    id("de.espirit.firstspirit-module") version "9.0.3"
+    id("de.espirit.firstspirit-module") version "10.0.0"
 }
 ```
 
@@ -105,7 +105,7 @@ To use the plugin, include the following snippet on top of your build script:
 
 ```kotlin
 plugins {
-    id("de.espirit.firstspirit-module-annotations") version "9.0.3"
+    id("de.espirit.firstspirit-module-annotations") version "10.0.0"
 }
 ```
 
@@ -117,7 +117,7 @@ Please take a loot at (#dependency-management) for a detailed description of the
 
 ```kotlin
 plugins {
-    id("de.espirit.firstspirit-module-configurations") version "9.0.3"
+    id("de.espirit.firstspirit-module-configurations") version "10.0.0"
 }
 ```
 
@@ -183,7 +183,7 @@ The _de.espirit.firstspirit-module_ plugin defines the following extension prope
 firstSpiritModule {
     // set a different directory containing the module-isolated.xml
     moduleDirName = "src/main/module"
-    minimalFirstSpiritVersion = "5.2.230909"
+    minimalFirstSpiritVersion = "5.2.261315"
 }
 ```
 
@@ -444,7 +444,7 @@ between different modules.
 dependencies {
   // Required to compile the production source code of 
   // this FSM, provided by FirstSpirit at runtime. 
-  compileOnly("de.espirit.firstspirit:fs-isolated-runtime:5.2.221111")
+  compileOnly("de.espirit.firstspirit:fs-isolated-runtime:5.2.261315")
 
   // Embeds this and transitive deps as a server scoped resource
   fsServerCompile("joda-time:joda-time:2.3")
@@ -536,7 +536,7 @@ You can use the following snippet as a starting point:
 // Groovy
 
 plugins {
-    id 'de.espirit.firstspirit-module' version '9.0.3'
+    id 'de.espirit.firstspirit-module' version '10.0.0'
 }
 
 description = 'Example FSM Gradle build'
@@ -569,7 +569,7 @@ firstSpiritModule {
 // Kotlin
 
 plugins {
-    id("de.espirit.firstspirit-module") version "9.0.3"
+    id("de.espirit.firstspirit-module") version "10.0.0"
 }
 
 description = "Example FSM Gradle build"
@@ -601,5 +601,5 @@ firstSpiritModule {
 
 ## Requirements
 
-* [Java](http://www.java.com/en/download/) 11+
+* [Java](http://www.java.com/en/download/) 21+
 * [Gradle](http://www.gradle.org/downloads) 8.11+

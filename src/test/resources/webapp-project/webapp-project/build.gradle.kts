@@ -1,6 +1,6 @@
 plugins {
     `java-library`
-    kotlin("jvm") version "2.2.21"
+    kotlin("jvm") version "2.3.21"
     id("de.espirit.firstspirit-module-annotations")
     id("org.springframework.boot") version "3.4.0"
 }

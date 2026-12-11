@@ -176,7 +176,7 @@ class FSMPlugin : Plugin<Project> {
     private fun configureComplianceCheckTask(project: Project) {
         val fsVersion = project.findProperty("complianceCheckFsVersion")
             ?: project.findProperty("firstSpirit.version")
-            ?: "5.2.250909"
+            ?: "5.2.261315"
         project.logger.info("Compliance Check will use FirstSpirit version $fsVersion")
 
         val configuration = project.configurations.create("complianceCheck")

@@ -1,7 +1,6 @@
 import com.github.jk1.license.filter.LicenseBundleNormalizer
 import net.researchgate.release.ReleaseExtension
 import org.apache.tools.ant.taskdefs.condition.Os
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.net.URI
 import java.nio.file.Files
 import java.util.*
@@ -16,13 +15,9 @@ plugins {
     id("org.cyclonedx.bom") version "1.10.0"
 }
 
-tasks.withType<JavaCompile> {
-    options.release.set(11)
-}
-
-tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-    compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_11)
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(21))
     }
 }
 
@@ -62,7 +57,12 @@ gradlePlugin {
     }
 }
 
-val fsRuntimeVersion = "5.2.251108" // FirstSpirit 2025-11
+val fsRuntimeVersion = if (project.hasProperty("useLatestFirstSpiritBuild")) {
+    logger.info("Using FirstSpirit server version 'EAP-SNAPSHOT'")
+    "EAP-SNAPSHOT"
+} else {
+    "5.2.261315"
+}
 
 dependencies {
     implementation("io.github.classgraph:classgraph:4.8.184")
@@ -97,7 +97,7 @@ tasks.cyclonedxBom {
     setOutputFormat("json")
 }
 
-val bom by configurations.creating
+val bom = configurations.create("bom")
 val bomFile = layout.buildDirectory.file("reports/bom.json")
 val bomArtifact = artifacts.add(bom.name, bomFile.get().asFile) {
     type = "bom"
@@ -112,7 +112,7 @@ sourceSets {
     }
 }
 
-val writePropertiesToResourceFile by tasks.registering {
+val writePropertiesToResourceFile = tasks.register("writePropertiesToResourceFile") {
     outputs.upToDateWhen { false }
     doLast {
         val props = Properties()
@@ -148,7 +148,7 @@ tasks.jar {
 /**
  * Bundles together test classes for component scan tests
  */
-val testJar by tasks.registering(Jar::class) {
+val testJar = tasks.register<Jar>("testJar") {
     dependsOn(tasks.testClasses)
     archiveClassifier.set("tests")
     from("build/classes/groovy/test")
@@ -186,7 +186,7 @@ tasks.test {
     useJUnitPlatform()
 }
 
-val integrationTest by tasks.registering(Test::class) {
+val integrationTest = tasks.register<Test>("integrationTest") {
     filter {
         includeTestsMatching("*IT")
     }
@@ -258,14 +258,20 @@ rootProject.tasks.afterReleaseBuild {
 val testProjectDir = layout.projectDirectory.dir("test-project")
 val testProjectWrapper = if (Os.isFamily(Os.FAMILY_WINDOWS)) "gradlew.bat" else "gradlew"
 
-val buildTestProject by tasks.registering(Exec::class) {
+// Run the fixture build on the same JDK as this build's toolchain, so the plugin
+// (compiled for that JDK) can be loaded regardless of the caller's JAVA_HOME.
+val testProjectJavaHome = javaToolchains.launcherFor(java.toolchain)
+    .map { it.metadata.installationPath.asFile.absolutePath }
+
+val buildTestProject = tasks.register<Exec>("buildTestProject") {
     group = "verification"
     description = "Builds the test-project/ fixture with the plugin-provided default descriptor template."
     workingDir(testProjectDir)
     commandLine(testProjectDir.file(testProjectWrapper).asFile.absolutePath, ":fsm:build")
+    environment("JAVA_HOME", testProjectJavaHome.get())
 }
 
-val buildTestProjectWithTemplate by tasks.registering(Exec::class) {
+val buildTestProjectWithTemplate = tasks.register<Exec>("buildTestProjectWithTemplate") {
     group = "verification"
     description = "Builds the test-project/ fixture with the fixture's own custom descriptor template."
     workingDir(testProjectDir)
@@ -274,6 +280,7 @@ val buildTestProjectWithTemplate by tasks.registering(Exec::class) {
         ":fsm:build",
         "-PuseModuleDescriptorTemplate=true"
     )
+    environment("JAVA_HOME", testProjectJavaHome.get())
 }
 
 configure<ReleaseExtension> {

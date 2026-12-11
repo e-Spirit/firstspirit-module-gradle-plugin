@@ -1,5 +1,7 @@
 pluginManagement {
     repositories {
+        // Plugin Portal first: Artifactory answers the jar probe for POM-only plugin markers with an HTML page (HTTP 200)
+        gradlePluginPortal()
         val artifactory_username: String by settings
         val artifactory_password: String by settings
         maven(url = "https://artifactory.e-spirit.de/artifactory/repo/") {
@@ -12,24 +14,7 @@ pluginManagement {
 }
 
 plugins {
-    id("com.crownpeak.plugins.gradle.artifactory-toolchain-resolver") version "latest.release"
-}
-
-toolchainManagement {
-    jvm {
-        javaRepositories {
-            val artifactory_username: String by settings
-            val artifactory_password: String by settings
-
-            repository("artifactory") {
-                resolverClass.set(com.crownpeak.plugins.gradle.toolchain.ArtifactoryToolchainResolver::class.java)
-                credentials {
-                    username = artifactory_username
-                    password = artifactory_password
-                }
-            }
-        }
-    }
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
 rootProject.name = "test-project"

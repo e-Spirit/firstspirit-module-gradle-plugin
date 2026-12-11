@@ -1,7 +1,7 @@
 team: core-platform
 docker: &docker
   images:
-    - docker.artifactory.e-spirit.de/core-platform/base:jdk-17
+    - docker.artifactory.e-spirit.de/core-platform/base:jdk-21
 plans:
   - name: Build Test Project
     branches: .*
@@ -15,3 +15,10 @@ plans:
           - name: FirstSpirit Module
             location: "test-project/fsm/build/fsm"
             pattern: "*.fsm"
+  - name: Build with FirstSpirit EAP (DAILY)
+    triggers:
+      - cron(0 40 4 * * ? *)
+    jobs:
+      - name: Build
+        task: build -PuseLatestFirstSpiritBuild
+        docker: *docker

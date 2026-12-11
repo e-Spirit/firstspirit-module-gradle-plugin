@@ -1,3 +1,7 @@
+# Upgrading to 10.0.0
+
+The plugin now requires **Java 21 or newer**.
+
 # Upgrading to 9.0.0
 
 The `checkIsolation` task and the FSM Dependency Detector integration have been removed
